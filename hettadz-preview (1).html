@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>hetta dz — Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0a;
+    --card: #141414;
+    --gold: #d4af37;
+    --gold-dim: rgba(212,175,55,0.15);
+    --white: #ffffff;
+    --gray: #888;
+    --border: rgba(255,255,255,0.07);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--white);
+    overflow-x: hidden;
+  }
+
+  h1,h2,h3,h4 { font-family: 'Playfair Display', serif; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 5%;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 70px;
+  }
+  .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; color: var(--white); cursor: pointer; letter-spacing: 0.04em; }
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a {
+    color: #aaa; text-decoration: none; font-size: 0.75rem;
+    letter-spacing: 0.2em; text-transform: uppercase; font-weight: 500;
+    transition: color 0.2s;
+    padding-bottom: 4px;
+    border-bottom: 1px solid transparent;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* ── PAGES ── */
+  .page { display: none; padding-top: 70px; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ── HOME: HERO ── */
+  .hero {
+    position: relative; height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: url('https://images.unsplash.com/photo-1610724363819-78c61c132f14?q=80&w=2000&auto=format&fit=crop') center/cover no-repeat;
+  }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(10,10,10,0.85) 100%);
+  }
+  .hero-content {
+    position: relative; z-index: 2; text-align: center;
+    padding: 0 20px; animation: fadeUp 1s ease both;
+  }
+  .hero-badge {
+    display: inline-block; margin-bottom: 28px;
+    padding: 8px 24px; border: 1px solid rgba(212,175,55,0.4);
+    font-size: 0.65rem; letter-spacing: 0.35em; text-transform: uppercase;
+    color: var(--gold); background: rgba(0,0,0,0.3); backdrop-filter: blur(8px);
+  }
+  .hero h1 {
+    font-size: clamp(4rem, 12vw, 9rem); font-weight: 700;
+    color: var(--white); line-height: 1; margin-bottom: 20px;
+    text-shadow: 0 4px 40px rgba(0,0,0,0.5);
+  }
+  .hero-sub {
+    font-size: clamp(1rem, 2.5vw, 1.6rem); color: #ccc;
+    font-weight: 300; letter-spacing: 0.25em; margin-bottom: 48px;
+  }
+  .hero-sub span { color: var(--gold); }
+  .btn-primary {
+    display: inline-block; padding: 18px 52px;
+    background: var(--gold); color: #000;
+    font-weight: 700; font-size: 0.8rem; letter-spacing: 0.2em;
+    text-transform: uppercase; border: none; cursor: pointer;
+    transition: background 0.3s, transform 0.3s, box-shadow 0.3s;
+    box-shadow: 0 0 30px rgba(212,175,55,0.25);
+    text-decoration: none;
+  }
+  .btn-primary:hover { background: #fff; transform: scale(1.03); box-shadow: 0 0 50px rgba(212,175,55,0.4); }
+
+  /* ── HOME: PRODUCT SHOWCASE ── */
+  .section { padding: 100px 5%; }
+  .section-dark { background: #080808; }
+
+  .showcase-grid {
+    display: grid; grid-template-columns: 1.2fr 1fr;
+    gap: 80px; align-items: center; max-width: 1200px; margin: 0 auto;
+  }
+  .jacket-img-wrap {
+    position: relative; aspect-ratio: 4/5; border-radius: 16px;
+    overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  }
+  .jacket-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s ease; }
+  .jacket-img-wrap:hover img { transform: scale(1.05); }
+  .jacket-img-wrap::after {
+    content: ''; position: absolute; inset: 0;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+    border-radius: 16px; pointer-events: none;
+  }
+
+  .product-details h2 { font-size: clamp(2rem, 4vw, 3.5rem); margin-bottom: 16px; line-height: 1.1; }
+  .product-price { font-size: 2.2rem; color: var(--gold); font-family: 'Playfair Display', serif; margin-bottom: 24px; font-weight: 400; }
+  .product-desc { color: #999; line-height: 1.8; font-size: 1rem; margin-bottom: 36px; font-weight: 300; }
+
+  /* Colors */
+  .color-label { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: #aaa; margin-bottom: 14px; }
+  .color-label span { color: var(--gold); margin-left: 8px; }
+  .color-swatches { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 32px; }
+  .swatch {
+    width: 36px; height: 36px; border-radius: 50%; cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s; position: relative;
+    border: 2px solid transparent;
+  }
+  .swatch:hover { transform: scale(1.15); }
+  .swatch.active {
+    box-shadow: 0 0 0 2px var(--gold), 0 0 0 4px var(--bg);
+    transform: scale(1.15);
+  }
+
+  /* Sizes */
+  .size-select-wrap { position: relative; margin-bottom: 32px; }
+  .size-select {
+    width: 100%; appearance: none;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+    color: #fff; padding: 16px 20px; font-size: 1rem;
+    cursor: pointer; outline: none;
+    transition: border-color 0.2s;
+  }
+  .size-select:focus { border-color: var(--gold); }
+  .size-chevron { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #666; pointer-events: none; }
+
+  /* Sizing guide */
+  .sizing-guide {
+    background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+    padding: 16px 20px; margin-bottom: 36px; font-size: 0.85rem;
+  }
+  .sizing-guide h4 { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: #aaa; margin-bottom: 10px; font-family: 'DM Sans', sans-serif; }
+  .sizing-guide ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .sizing-guide li { color: #999; }
+  .sizing-guide li b { color: #fff; display: inline-block; width: 30px; }
+  .sizing-guide p { color: var(--gold); font-style: italic; font-size: 0.8rem; margin-top: 10px; }
+
+  /* ── FEATURES ── */
+  .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; max-width: 1200px; margin: 0 auto; }
+  .feature-card {
+    background: var(--card); border: 1px solid var(--border);
+    padding: 40px 32px;
+    transition: transform 0.3s, border-color 0.3s;
+  }
+  .feature-card:hover { transform: translateY(-6px); border-color: rgba(212,175,55,0.3); }
+  .feature-icon {
+    width: 56px; height: 56px; border: 1px solid rgba(212,175,55,0.2);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 24px; color: var(--gold); font-size: 1.4rem;
+  }
+  .feature-card h3 { font-size: 1.3rem; margin-bottom: 12px; }
+  .feature-card p { color: #888; line-height: 1.7; font-size: 0.9rem; font-weight: 300; }
+
+  /* ── QUALITY SECTION ── */
+  .quality-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; max-width: 1200px; margin: 0 auto; }
+  .quality-text h2 { font-size: clamp(2rem, 4vw, 3.5rem); margin-bottom: 24px; line-height: 1.1; }
+  .quality-text p { color: #999; line-height: 1.8; margin-bottom: 36px; font-weight: 300; font-size: 1.05rem; }
+  .quality-item { display: flex; gap: 20px; margin-bottom: 28px; }
+  .quality-item-icon {
+    width: 44px; height: 44px; border: 1px solid rgba(212,175,55,0.3);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--gold); flex-shrink: 0; font-size: 1.1rem;
+  }
+  .quality-item h4 { font-size: 1.2rem; margin-bottom: 6px; }
+  .quality-item p { color: #888; font-size: 0.9rem; font-weight: 300; line-height: 1.6; }
+  .quality-images { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .quality-images img { width: 100%; height: 280px; object-fit: cover; }
+  .quality-images img:first-child { margin-top: 40px; }
+
+  /* ── BENEFITS ── */
+  .benefits-wrap { max-width: 800px; margin: 0 auto; }
+  .section-title { text-align: center; margin-bottom: 60px; }
+  .section-title h2 { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 16px; }
+  .section-title .divider { width: 60px; height: 2px; background: var(--gold); margin: 0 auto; }
+  .benefits-card { background: var(--card); border: 1px solid var(--border); padding: 48px 56px; }
+  .benefit-item { display: flex; align-items: center; gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--border); font-size: 1.05rem; color: #ccc; }
+  .benefit-item:last-child { border-bottom: none; }
+  .benefit-check { color: var(--gold); font-size: 1.2rem; flex-shrink: 0; }
+
+  /* ── SHOP PAGE ── */
+  .shop-hero {
+    padding: 60px 5% 40px;
+    border-bottom: 1px solid var(--border);
+  }
+  .shop-hero h1 { font-size: clamp(2.5rem, 5vw, 4rem); margin-bottom: 10px; }
+  .shop-hero p { color: var(--gray); font-size: 1rem; }
+
+  /* ── ORDER MODAL ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #111; border: 1px solid var(--border);
+    border-radius: 20px; padding: 40px; width: 100%; max-width: 500px;
+    max-height: 90vh; overflow-y: auto; position: relative;
+    animation: fadeUp 0.3s ease both;
+  }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px;
+    background: none; border: none; color: #666; cursor: pointer;
+    font-size: 1.4rem; transition: color 0.2s;
+  }
+  .modal-close:hover { color: #fff; }
+  .modal h2 { font-size: 1.6rem; margin-bottom: 6px; }
+  .modal .subtitle { color: var(--gray); font-size: 0.9rem; margin-bottom: 24px; }
+  .order-summary {
+    background: rgba(212,175,55,0.05); border: 1px solid rgba(212,175,55,0.2);
+    border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; font-size: 0.9rem;
+  }
+  .order-summary p { color: #ccc; margin-bottom: 4px; }
+  .order-summary p b { color: var(--gold); }
+  .order-summary .total { color: #fff; font-size: 1.1rem; font-weight: 600; margin-top: 10px; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: #aaa; margin-bottom: 8px; }
+  .form-input {
+    width: 100%; background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+    color: #fff; padding: 14px 16px; font-size: 0.95rem; outline: none;
+    border-radius: 10px; transition: border-color 0.2s; font-family: 'DM Sans', sans-serif;
+  }
+  .form-input:focus { border-color: var(--gold); }
+  .form-input::placeholder { color: #555; }
+  .modal-success {
+    display: none; text-align: center; padding: 40px 20px;
+  }
+  .modal-success.show { display: block; }
+  .modal-form.hide { display: none; }
+  .success-icon { font-size: 4rem; margin-bottom: 20px; }
+  .modal-success h2 { font-size: 2rem; margin-bottom: 12px; }
+  .modal-success p { color: var(--gray); line-height: 1.7; margin-bottom: 28px; }
+
+  /* ── CONTACT PAGE ── */
+  .contact-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 60px; max-width: 1100px; margin: 0 auto; }
+  .contact-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px; display: flex; gap: 20px; align-items: flex-start;
+    margin-bottom: 20px;
+  }
+  .contact-icon {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: rgba(212,175,55,0.1); border: 1px solid rgba(212,175,55,0.2);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    color: var(--gold); font-size: 1.1rem;
+  }
+  .contact-card h3 { font-size: 1.1rem; margin-bottom: 6px; }
+  .contact-card p { color: var(--gray); font-size: 0.9rem; line-height: 1.6; }
+  .contact-response {
+    border: 1px solid rgba(212,175,55,0.2); background: rgba(212,175,55,0.05);
+    border-radius: 16px; padding: 24px 28px;
+  }
+  .contact-response .tag { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+  .contact-response p { font-size: 1.05rem; color: #ccc; }
+  .contact-response b { color: #fff; }
+  .contact-form-wrap {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 24px; padding: 40px;
+  }
+  .contact-form-wrap h2 { font-size: 1.6rem; margin-bottom: 6px; }
+  .contact-form-wrap .sub { color: var(--gray); font-size: 0.9rem; margin-bottom: 28px; }
+  .form-success {
+    display: none; text-align: center; padding: 60px 20px;
+  }
+  .form-success.show { display: block; }
+  .form-success .icon { font-size: 3.5rem; margin-bottom: 16px; }
+  .form-success h3 { font-size: 1.8rem; margin-bottom: 10px; }
+  .form-success p { color: var(--gray); }
+
+  /* ── ABOUT PAGE ── */
+  .about-content { max-width: 800px; margin: 0 auto; }
+  .about-content p { color: #999; line-height: 1.9; font-size: 1.05rem; margin-bottom: 24px; font-weight: 300; }
+  .about-content p span { color: var(--gold); font-weight: 500; }
+  .about-glass {
+    background: rgba(20,20,20,0.6); backdrop-filter: blur(16px);
+    border: 1px solid rgba(212,175,55,0.15); border-radius: 24px;
+    padding: 48px 56px; margin-top: 16px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #080808; border-top: 1px solid var(--border);
+    padding: 70px 5% 30px;
+  }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 60px; margin-bottom: 60px; }
+  .footer-brand .logo { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 700; margin-bottom: 16px; display: block; }
+  .footer-brand p { color: var(--gray); line-height: 1.7; max-width: 340px; font-weight: 300; }
+  .footer-col h4 { font-size: 1.1rem; margin-bottom: 20px; }
+  .footer-col a { display: block; color: var(--gray); text-decoration: none; margin-bottom: 12px; font-size: 0.9rem; transition: color 0.2s; }
+  .footer-col a:hover { color: var(--gold); }
+  .social-links { display: flex; gap: 12px; margin-bottom: 20px; }
+  .social-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--bg); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--gray); cursor: pointer; transition: all 0.2s;
+    font-size: 0.9rem;
+  }
+  .social-btn:hover { color: var(--gold); border-color: rgba(212,175,55,0.3); background: rgba(212,175,55,0.05); }
+  .footer-bottom { border-top: 1px solid var(--border); padding-top: 28px; display: flex; justify-content: space-between; align-items: center; }
+  .footer-bottom p { color: #555; font-size: 0.85rem; }
+  .footer-bottom-links { display: flex; gap: 24px; }
+  .footer-bottom-links a { color: #555; text-decoration: none; font-size: 0.85rem; transition: color 0.2s; }
+  .footer-bottom-links a:hover { color: var(--gold); }
+
+  /* ── UTILS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .gold { color: var(--gold); }
+  .tag-line {
+    font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 16px; display: block;
+  }
+
+  /* Quantity */
+  .qty-wrap { display: inline-flex; align-items: center; gap: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 32px; }
+  .qty-btn { width: 44px; height: 44px; background: rgba(255,255,255,0.04); border: none; color: #aaa; cursor: pointer; font-size: 1.2rem; transition: all 0.2s; }
+  .qty-btn:hover { background: rgba(212,175,55,0.1); color: var(--gold); }
+  .qty-val { width: 52px; text-align: center; font-size: 1rem; background: transparent; border: none; border-left: 1px solid var(--border); border-right: 1px solid var(--border); color: #fff; padding: 0 8px; line-height: 44px; }
+
+  @media (max-width: 900px) {
+    .showcase-grid, .quality-grid, .contact-grid, .footer-grid { grid-template-columns: 1fr; }
+    .features-grid { grid-template-columns: 1fr; }
+    .quality-images img:first-child { margin-top: 0; }
+    .nav-links { display: none; }
+    .benefits-card { padding: 32px 24px; }
+    .about-glass { padding: 32px 28px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ NAV ══ -->
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">hetta dz</div>
+  <ul class="nav-links">
+    <li><a href="#" onclick="showPage('home')" id="nav-home" class="active">Home</a></li>
+    <li><a href="#" onclick="showPage('shop')" id="nav-shop">Shop</a></li>
+    <li><a href="#" onclick="showPage('about')" id="nav-about">About</a></li>
+    <li><a href="#" onclick="showPage('contact')" id="nav-contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- ══════════════════════════════════════
+     HOME PAGE
+══════════════════════════════════════ -->
+<div class="page active" id="page-home">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-badge">The Exclusive Collection</div>
+      <h1>hetta dz</h1>
+      <p class="hero-sub">CNY JACKET <span>|</span> 2026</p>
+      <a class="btn-primary" onclick="document.getElementById('showcase').scrollIntoView({behavior:'smooth'})">Discover The Piece</a>
+    </div>
+  </section>
+
+  <!-- Product Showcase -->
+  <section class="section section-dark" id="showcase">
+    <div class="showcase-grid">
+      <div class="jacket-img-wrap">
+        <img id="home-jacket-img" src="https://horizons-cdn.hostinger.com/451c3f11-fbc6-4791-abc6-330a3c49dee4/37bc5e0de88d0d66263ad474c0e9104a.jpg" alt="CNY Jacket"/>
+      </div>
+      <div class="product-details">
+        <span class="tag-line">Limited Edition · CNY 2026</span>
+        <h2>CNY Jacket</h2>
+        <p class="product-price">8500 DZD</p>
+        <p class="product-desc">Discover the CNY Jacket — a versatile piece crafted from premium cotton. Combines contemporary design with breathability and durability. An essential addition to your wardrobe for any season.</p>
+
+        <div class="color-label">Available Colors <span id="home-color-name">Gold / Tan</span></div>
+        <div class="color-swatches">
+          <div class="swatch active" style="background:#D4AF37" onclick="changeHomeColor(this,'Gold / Tan','https://horizons-cdn.hostinger.com/451c3f11-fbc6-4791-abc6-330a3c49dee4/37bc5e0de88d0d66263ad474c0e9104a.jpg')"></div>
+          <div class="swatch" style="background:#0A192F" onclick="changeHomeColor(this,'Navy Blue','https://images.unsplash.com/photo-1551028719-00167b16eac5?q=80&w=600&auto=format&fit=crop')"></div>
+          <div class="swatch" style="background:#800020" onclick="changeHomeColor(this,'Burgundy','https://images.unsplash.com/photo-1591047139829-d91aecb6caea?q=80&w=600&auto=format&fit=crop')"></div>
+          <div class="swatch" style="background:#111111;border:1px solid #333" onclick="changeHomeColor(this,'Classic Black','https://images.unsplash.com/photo-1559551409-dadc959f76b8?q=80&w=600&auto=format&fit=crop')"></div>
+          <div class="swatch" style="background:#F0F0F0" onclick="changeHomeColor(this,'Pure White','https://images.unsplash.com/photo-1520975954732-57dd22299614?q=80&w=600&auto=format&fit=crop')"></div>
+          <div class="swatch" style="background:#4B5320" onclick="changeHomeColor(this,'Olive Green','https://images.unsplash.com/photo-1544022613-e87ca75a784a?q=80&w=600&auto=format&fit=crop')"></div>
+          <div class="swatch" style="background:#C0C0C0" onclick="changeHomeColor(this,'Silver Grey','https://images.unsplash.com/photo-1551028719-00167b16eac5?q=80&w=600&auto=format&fit=crop')"></div>
+          <div class="swatch" style="background:#DC143C" onclick="changeHomeColor(this,'Crimson Red','https://images.unsplash.com/photo-1591047139829-d91aecb6caea?q=80&w=600&auto=format&fit=crop')"></div>
+          <div class="swatch" style="background:#4B0082" onclick="changeHomeColor(this,'Royal Purple','https://images.unsplash.com/photo-1559551409-dadc959f76b8?q=80&w=600&auto=format&fit=crop')"></div>
+          <div class="swatch" style="background:#004B49" onclick="changeHomeColor(this,'Midnight Teal','https://images.unsplash.com/photo-1544022613-e87ca75a784a?q=80&w=600&auto=format&fit=crop')"></div>
+        </div>
+
+        <div class="size-select-wrap">
+          <select class="size-select">
+            <option value="" disabled selected>View available fits</option>
+            <option>S</option><option>M</option><option>L</option><option>XL</option>
+          </select>
+          <span class="size-chevron">▾</span>
+        </div>
+
+        <div class="sizing-guide">
+          <h4>Sizing Guide</h4>
+          <ul>
+            <li><b>S:</b> 86–91 cm</li>
+            <li><b>M:</b> 91–97 cm</li>
+            <li><b>L:</b> 97–102 cm</li>
+            <li><b>XL:</b> 102–109 cm</li>
+          </ul>
+          <p>Coupe oversized recommandée — prenez votre taille habituelle</p>
+        </div>
+
+        <button class="btn-primary" style="width:100%;text-align:center" onclick="showPage('shop')">Visit Shop to Purchase</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section" style="background:#0d0d0d;border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+    <div class="section-title">
+      <h2>The Art of Detail</h2>
+      <p style="color:#888;margin-top:12px;font-size:1rem;font-weight:300">Where traditional craftsmanship meets modern streetwear.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">★</div>
+        <h3>Authentic Design</h3>
+        <p>Official branding with iconic streetwear elements, elevated for the modern connoisseur.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>Premium Hardware</h3>
+        <p>Bespoke metallic toggle buttons and zippers crafted for a secure, luxurious fit.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">◆</div>
+        <h3>Weather Resistant</h3>
+        <p>Advanced fabric technology engineered to keep you protected without compromising style.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quality -->
+  <section class="section">
+    <div class="quality-grid">
+      <div class="quality-text">
+        <span class="tag-line">Craftsmanship</span>
+        <h2>Uncompromising Quality</h2>
+        <p>Every stitch tells a story of dedication. The CNY 2026 edition is crafted from premium materials sourced globally, ensuring a garment that not only looks spectacular but stands the test of time.</p>
+        <div class="quality-item">
+          <div class="quality-item-icon">🏆</div>
+          <div>
+            <h4>Premium Materials</h4>
+            <p>High-density water-repellent outer shell with a luxurious breathable inner lining.</p>
+          </div>
+        </div>
+        <div class="quality-item">
+          <div class="quality-item-icon">📐</div>
+          <div>
+            <h4>Tailored Fit</h4>
+            <p>An engineered silhouette that flatters while allowing a full range of motion.</p>
+          </div>
+        </div>
+      </div>
+      <div class="quality-images">
+        <img src="https://images.unsplash.com/photo-1551028719-00167b16eac5?q=80&w=600&auto=format&fit=crop" alt="detail 1"/>
+        <img src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?q=80&w=600&auto=format&fit=crop" alt="detail 2"/>
+      </div>
+    </div>
+  </section>
+
+  <!-- Benefits -->
+  <section class="section" style="background:#080808;border-top:1px solid var(--border)">
+    <div class="section-title">
+      <h2>The Collector's Choice</h2>
+      <div class="divider" style="margin-top:16px"></div>
+    </div>
+    <div class="benefits-wrap">
+      <div class="benefits-card">
+        <div class="benefit-item"><span class="benefit-check">✦</span> Limited Edition CNY 2026 Release</div>
+        <div class="benefit-item"><span class="benefit-check">✦</span> Premium silk-blend interior lining for maximum comfort</div>
+        <div class="benefit-item"><span class="benefit-check">✦</span> Reinforced stitching for unparalleled durability</div>
+        <div class="benefit-item"><span class="benefit-check">✦</span> Available in 10 exclusive colorways</div>
+        <div class="benefit-item"><span class="benefit-check">✦</span> Includes certificate of authenticity</div>
+        <div style="text-align:center;margin-top:40px">
+          <button class="btn-primary" onclick="showPage('shop')">Secure Your Piece</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════════════════════════════════
+     SHOP PAGE
+══════════════════════════════════════ -->
+<div class="page" id="page-shop">
+  <section class="shop-hero">
+    <h1>CNY Jacket</h1>
+    <p>Premium Edition · Limited Stock</p>
+  </section>
+
+  <section class="section">
+    <div class="showcase-grid">
+      <div class="jacket-img-wrap">
+        <img id="shop-jacket-img" src="https://horizons-cdn.hostinger.com/451c3f11-fbc6-4791-abc6-330a3c49dee4/37bc5e0de88d0d66263ad474c0e9104a.jpg" alt="CNY Jacket"/>
+      </div>
+      <div class="product-details">
+        <h2>CNY Jacket</h2>
+        <p class="product-price">8500 DZD</p>
+        <p class="product-desc">Experience unparalleled luxury with our signature jacket. Crafted from premium materials with meticulous attention to detail, featuring our iconic design elements and a tailored fit for the modern wardrobe.</p>
+
+        <div class="color-label">Color <span id="shop-color-name">Gold / Tan</span></div>
+        <div class="color-swatches">
+          <div class="swatch active" style="background:#D4AF37" onclick="changeShopColor(this,'Gold / Tan','https://horizons-cdn.hostinger.com/451c3f11-fbc6-4791-abc6-330a3c49dee4/37bc5e0de88d0d66263ad474c0e9104a.jpg')"></div>
+          <div class="swatch" style="background:#0A192F" onclick="changeShopColor(this,'Navy Blue','https://images.unsplash.com/photo-1551028719-00167b16eac5?q=80&w=600&auto=format&fit=crop')"></div>
+          <div class="swatch" style="background:#800020" onclick="changeShopColor(this,'Burgundy','https://images.unsplash.com/photo-1591047139829-d91aecb6caea?q=80&w=600&auto=format&fit=crop')"></div>
+          <div class="swatch" style="background:#111;border:1px solid #333" onclick="changeShopColor(this,'Classic Black','https://images.unsplash.com/photo-1559551409-dadc959f76b8?q=80&w=600&auto=format&fit=crop')"></div>
+          <div class="swatch" style="background:#F0F0F0" onclick="changeShopColor(this,'Pure White','https://images.unsplash.com/photo-1520975954732-57dd22299614?q=80&w=600&auto=format&fit=crop')"></div>
+          <div class="swatch" style="background:#4B5320" onclick="changeShopColor(this,'Olive Green','https://images.unsplash.com/photo-1544022613-e87ca75a784a?q=80&w=600&auto=format&fit=crop')"></div>
+          <div class="swatch" style="background:#C0C0C0" onclick="changeShopColor(this,'Silver Grey','https://images.unsplash.com/photo-1551028719-00167b16eac5?q=80&w=600&auto=format&fit=crop')"></div>
+          <div class="swatch" style="background:#DC143C" onclick="changeShopColor(this,'Crimson Red','https://images.unsplash.com/photo-1591047139829-d91aecb6caea?q=80&w=600&auto=format&fit=crop')"></div>
+          <div class="swatch" style="background:#4B0082" onclick="changeShopColor(this,'Royal Purple','https://images.unsplash.com/photo-1559551409-dadc959f76b8?q=80&w=600&auto=format&fit=crop')"></div>
+          <div class="swatch" style="background:#004B49" onclick="changeShopColor(this,'Midnight Teal','https://images.unsplash.com/photo-1544022613-e87ca75a784a?q=80&w=600&auto=format&fit=crop')"></div>
+        </div>
+
+        <div style="margin-bottom:8px;font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:#aaa">Size</div>
+        <div class="size-select-wrap" style="margin-bottom:24px">
+          <select class="size-select" id="shop-size-select">
+            <option value="" disabled selected>Select your size</option>
+            <option>S</option><option>M</option><option>L</option><option>XL</option>
+          </select>
+          <span class="size-chevron">▾</span>
+        </div>
+        <div id="size-error" style="display:none;color:#f87171;font-size:0.85rem;margin-bottom:16px">★ Please select a size to continue</div>
+
+        <div class="sizing-guide" style="margin-bottom:28px">
+          <h4>Sizing Guide</h4>
+          <ul>
+            <li><b>S:</b> 86–91 cm</li><li><b>M:</b> 91–97 cm</li>
+            <li><b>L:</b> 97–102 cm</li><li><b>XL:</b> 102–109 cm</li>
+          </ul>
+          <p>Coupe oversized recommandée</p>
+        </div>
+
+        <div style="margin-bottom:8px;font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:#aaa">Quantity</div>
+        <div class="qty-wrap" style="margin-bottom:32px">
+          <button class="qty-btn" onclick="changeQty(-1)">−</button>
+          <div class="qty-val" id="qty-display">1</div>
+          <button class="qty-btn" onclick="changeQty(1)">+</button>
+        </div>
+        <div id="qty-total" style="color:var(--gold);font-size:0.9rem;margin-bottom:28px;display:none"></div>
+
+        <button class="btn-primary" style="width:100%;text-align:center;padding:20px" onclick="openOrderModal()">Order Now — 8500 DZD</button>
+        <p style="text-align:center;color:#555;font-size:0.8rem;margin-top:14px">🔒 We contact you within 24h to confirm delivery</p>
+      </div>
+    </div>
+
+    <!-- Shop features -->
+    <div class="features-grid" style="margin-top:80px;padding-top:60px;border-top:1px solid var(--border)">
+      <div class="feature-card">
+        <div class="feature-icon">🏆</div>
+        <h3>Premium Materials</h3>
+        <p>High-density, water-repellent fabrics with a luxurious silk-blend interior lining.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">★</div>
+        <h3>Master Craftsmanship</h3>
+        <p>Reinforced stitching and meticulous attention to detail ensure durability and style.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🚚</div>
+        <h3>Delivered in Algeria</h3>
+        <p>Fast delivery across all 58 wilayas. Cash on delivery available.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════════════════════════════════
+     ABOUT PAGE
+══════════════════════════════════════ -->
+<div class="page" id="page-about">
+  <section class="section">
+    <div class="about-content">
+      <div class="section-title">
+        <h1 style="font-size:clamp(2.5rem,5vw,4rem)">Our Story</h1>
+        <div class="divider" style="margin-top:16px"></div>
+      </div>
+      <p style="text-align:center;font-size:1.1rem;margin-bottom:40px">
+        At <span>hetta dz</span>, we believe that a jacket is more than just an article of clothing — it's a statement of identity, a shield against the elements, and a testament to uncompromising craftsmanship.
+      </p>
+      <div class="about-glass">
+        <p>Founded with a passion for premium streetwear and luxury aesthetics, hetta dz bridges the gap between traditional tailoring and modern design. Every piece in our collection is meticulously crafted using the finest materials sourced from around the globe.</p>
+        <p>Our signature Chinese New Year 2026 edition represents the pinnacle of our design philosophy. By combining high-density, water-repellent fabrics with luxurious silk-blend interiors, we create garments that not only look spectacular but stand the test of time.</p>
+        <p>We are committed to sustainability, ethical manufacturing, and delivering an unparalleled customer experience. When you wear hetta dz, you wear a legacy of excellence.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════════════════════════════════
+     CONTACT PAGE
+══════════════════════════════════════ -->
+<div class="page" id="page-contact">
+  <section class="section">
+    <div class="section-title">
+      <h1 style="font-size:clamp(2.5rem,5vw,4rem)">Get in Touch</h1>
+      <div class="divider" style="margin-top:16px;margin-bottom:14px"></div>
+      <p style="color:#888">Questions about our collection? We're here to help.</p>
+    </div>
+
+    <div class="contact-grid">
+      <div>
+        <div class="contact-card">
+          <div class="contact-icon">✉</div>
+          <div>
+            <h3>Email Us</h3>
+            <p>contact@hettadz.com</p>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-icon">📞</div>
+          <div>
+            <h3>Call / WhatsApp</h3>
+            <p>+213 XX XX XX XX<br/><span style="font-size:0.8rem;color:#555">Sat–Thu, 9h–18h</span></p>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-icon">📍</div>
+          <div>
+            <h3>Based In</h3>
+            <p>Algiers, Algeria 🇩🇿</p>
+          </div>
+        </div>
+        <div class="contact-response">
+          <div class="tag">Response Time</div>
+          <p>We reply within <b>24 hours</b>.</p>
+        </div>
+      </div>
+
+      <div class="contact-form-wrap">
+        <div class="form-success" id="form-success">
+          <div class="icon">✅</div>
+          <h3>Message Sent!</h3>
+          <p>We'll get back to you within 24 hours.</p>
+          <button class="btn-primary" style="margin-top:28px" onclick="resetContactForm()">Send Another</button>
+        </div>
+        <div id="contact-form-inner">
+          <h2>Send a Message</h2>
+          <p class="sub">Fill the form below and we'll be in touch shortly.</p>
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" class="form-input" placeholder="Your name" id="cf-name"/>
+          </div>
+          <div class="form-group">
+            <label>Email Address *</label>
+            <input type="email" class="form-input" placeholder="your@email.com" id="cf-email"/>
+          </div>
+          <div class="form-group">
+            <label>Phone / WhatsApp</label>
+            <input type="tel" class="form-input" placeholder="+213 XX XX XX XX" id="cf-phone"/>
+          </div>
+          <div class="form-group">
+            <label>Message *</label>
+            <textarea class="form-input" rows="4" placeholder="How can we help you?" id="cf-msg" style="resize:vertical"></textarea>
+          </div>
+          <button class="btn-primary" style="width:100%;text-align:center;padding:18px;margin-top:8px" onclick="submitContactForm()">Send Message ✉</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════════════════════════════════
+     FOOTER (shown on all pages)
+══════════════════════════════════════ -->
+<footer id="main-footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <span class="logo">hetta dz</span>
+      <p>Defining modern luxury through uncompromising craftsmanship and timeless design. Elevate your wardrobe with our premium collections.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Explore</h4>
+      <a href="#" onclick="showPage('home')">Home</a>
+      <a href="#" onclick="showPage('shop')">Shop</a>
+      <a href="#" onclick="showPage('about')">About</a>
+      <a href="#" onclick="showPage('contact')">Contact</a>
+    </div>
+    <div class="footer-col">
+      <h4>Connect</h4>
+      <div class="social-links">
+        <div class="social-btn" title="Instagram">IG</div>
+        <div class="social-btn" title="TikTok">TT</div>
+      </div>
+      <a href="mailto:contact@hettadz.com" style="color:#888;font-size:0.85rem">contact@hettadz.com</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 hetta dz. All rights reserved.</p>
+    <div class="footer-bottom-links">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ══ ORDER MODAL ══ -->
+<div class="modal-overlay" id="order-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeOrderModal()">✕</button>
+
+    <div class="modal-form" id="modal-form">
+      <h2>Place Your Order</h2>
+      <p class="subtitle">We'll confirm within 24h and arrange delivery.</p>
+      <div class="order-summary" id="order-summary"></div>
+      <div class="form-group">
+        <label>Full Name *</label>
+        <input type="text" class="form-input" id="of-name" placeholder="Your full name"/>
+      </div>
+      <div class="form-group">
+        <label>📱 Phone / WhatsApp *</label>
+        <input type="tel" class="form-input" id="of-phone" placeholder="+213 XX XX XX XX"/>
+      </div>
+      <div class="form-group">
+        <label>✉ Email (optional)</label>
+        <input type="email" class="form-input" id="of-email" placeholder="your@email.com"/>
+      </div>
+      <div class="form-group">
+        <label>Delivery Address *</label>
+        <input type="text" class="form-input" id="of-address" placeholder="Wilaya, City, Street..."/>
+      </div>
+      <div class="form-group">
+        <label>Note (optional)</label>
+        <input type="text" class="form-input" id="of-note" placeholder="Any special instructions?"/>
+      </div>
+      <div id="modal-error" style="display:none;color:#f87171;font-size:0.85rem;margin-bottom:12px"></div>
+      <button class="btn-primary" style="width:100%;text-align:center;padding:18px;margin-top:8px" onclick="submitOrder()">Confirm Order ✓</button>
+    </div>
+
+    <div class="modal-success" id="modal-success">
+      <div class="success-icon">✅</div>
+      <h2>Order Submitted!</h2>
+      <p>We received your order and will contact you within <b style="color:#fff">24 hours</b> to confirm.</p>
+      <div class="order-summary" id="success-summary" style="text-align:left;margin:20px 0"></div>
+      <button class="btn-primary" style="width:100%;text-align:center;padding:16px" onclick="closeOrderModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let qty = 1;
+  let shopColor = 'Gold / Tan';
+
+  // ── Navigation ──
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    document.getElementById('nav-' + id).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return false;
+  }
+
+  // ── Color switcher (Home) ──
+  function changeHomeColor(el, name, img) {
+    document.querySelectorAll('#page-home .swatch').forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('home-color-name').textContent = name;
+    const imgEl = document.getElementById('home-jacket-img');
+    imgEl.style.opacity = '0';
+    imgEl.style.transform = 'scale(1.04)';
+    setTimeout(() => {
+      imgEl.src = img;
+      imgEl.style.opacity = '1';
+      imgEl.style.transform = 'scale(1)';
+    }, 250);
+  }
+
+  // ── Color switcher (Shop) ──
+  function changeShopColor(el, name, img) {
+    document.querySelectorAll('#page-shop .swatch').forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+    shopColor = name;
+    document.getElementById('shop-color-name').textContent = name;
+    const imgEl = document.getElementById('shop-jacket-img');
+    imgEl.style.transition = 'opacity 0.3s, transform 0.3s';
+    imgEl.style.opacity = '0';
+    imgEl.style.transform = 'scale(1.04)';
+    setTimeout(() => {
+      imgEl.src = img;
+      imgEl.style.opacity = '1';
+      imgEl.style.transform = 'scale(1)';
+    }, 250);
+  }
+
+  // ── Quantity ──
+  function changeQty(delta) {
+    qty = Math.max(1, qty + delta);
+    document.getElementById('qty-display').textContent = qty;
+    const total = document.getElementById('qty-total');
+    if (qty > 1) {
+      total.style.display = 'block';
+      total.textContent = 'Total: ' + (qty * 8500).toLocaleString() + ' DZD';
+    } else {
+      total.style.display = 'none';
+    }
+  }
+
+  // ── Order Modal ──
+  function openOrderModal() {
+    const size = document.getElementById('shop-size-select').value;
+    if (!size) {
+      document.getElementById('size-error').style.display = 'block';
+      return;
+    }
+    document.getElementById('size-error').style.display = 'none';
+    document.getElementById('order-summary').innerHTML =
+      `<p><b>Color:</b> ${shopColor}</p>
+       <p><b>Size:</b> ${size}</p>
+       <p><b>Qty:</b> ${qty}</p>
+       <p class="total">Total: ${(qty * 8500).toLocaleString()} DZD</p>`;
+    document.getElementById('modal-form').classList.remove('hide');
+    document.getElementById('modal-success').classList.remove('show');
+    document.getElementById('order-modal').classList.add('open');
+  }
+
+  function closeOrderModal() {
+    document.getElementById('order-modal').classList.remove('open');
+  }
+
+  function submitOrder() {
+    const name = document.getElementById('of-name').value.trim();
+    const phone = document.getElementById('of-phone').value.trim();
+    const address = document.getElementById('of-address').value.trim();
+    const err = document.getElementById('modal-error');
+
+    if (!name || !phone || !address) {
+      err.style.display = 'block';
+      err.textContent = 'Please fill in all required fields.';
+      return;
+    }
+    err.style.display = 'none';
+
+    const size = document.getElementById('shop-size-select').value;
+    document.getElementById('success-summary').innerHTML =
+      `<p><b>Color:</b> ${shopColor}</p>
+       <p><b>Size:</b> ${size}</p>
+       <p><b>Qty:</b> ${qty}</p>
+       <p><b>Phone:</b> ${phone}</p>
+       <p class="total">Total: ${(qty * 8500).toLocaleString()} DZD</p>`;
+
+    document.getElementById('modal-form').classList.add('hide');
+    document.getElementById('modal-success').classList.add('show');
+  }
+
+  // ── Contact Form ──
+  function submitContactForm() {
+    const name = document.getElementById('cf-name').value.trim();
+    const email = document.getElementById('cf-email').value.trim();
+    const msg = document.getElementById('cf-msg').value.trim();
+    if (!name || !email || !msg) { alert('Please fill in all required fields.'); return; }
+    document.getElementById('contact-form-inner').style.display = 'none';
+    document.getElementById('form-success').classList.add('show');
+  }
+
+  function resetContactForm() {
+    document.getElementById('cf-name').value = '';
+    document.getElementById('cf-email').value = '';
+    document.getElementById('cf-phone').value = '';
+    document.getElementById('cf-msg').value = '';
+    document.getElementById('contact-form-inner').style.display = 'block';
+    document.getElementById('form-success').classList.remove('show');
+  }
+
+  // Image transition style
+  document.getElementById('home-jacket-img').style.transition = 'opacity 0.3s, transform 0.3s';
+  document.getElementById('shop-jacket-img').style.transition = 'opacity 0.3s, transform 0.3s';
+
+  // Close modal on overlay click
+  document.getElementById('order-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeOrderModal();
+  });
+</script>
+</body>
+</html>
